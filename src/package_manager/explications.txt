@@ -1,0 +1,63 @@
+# Guide d'utilisation — Package Manager
+
+Cet outil permet de générer et d'exécuter facilement les commandes `jpackage`, `jlink` et `jdeps` sans avoir à mémoriser leur syntaxe en ligne de commande.
+> **Champs obligatoires :** dans les formulaires, tous les champs marqués d'un astérisque (`*`) doivent obligatoirement être remplis pour que la commande puisse fonctionner.
+> **IMPORTANT :** Vous devez avoir créé un `JAR` avec votre IDE (avec `MANIFEST.MF` précisant la classe principale) avant d'utiliser cet outil.
+## 0. Configuration du JDK (barre supérieure)
+
+- Le champ **JDK Home** est pré-rempli automatiquement à l'ouverture si votre variable `JAVA_HOME` (ou votre JDK d'exécution) est détectée.
+- Vérifiez que le voyant à droite affiche **JDK valide** en vert. Ce JDK fournira les outils `jpackage`, `jlink`, `jdeps`, `javac` et `jar`.
+- La version du JDK est détectée automatiquement (utile notamment pour adapter l'option de compression de `jlink`).
+
+## 1. Onglet jpackage (Créer une application ou un installeur)
+
+`jpackage` permet de transformer votre application Java en exécutable natif avec son propre runtime Java embarqué. Il fonctionne aussi bien avec des **JAR classiques** qu'avec des **JAR modulaires**.
+
+### Les champs principaux
+- **Package type** : choisissez `app-image` pour obtenir un dossier autonome directement exécutable (sans installation), ou `exe` / `msi` (Windows), `dmg` / `pkg` (macOS), `deb` / `rpm` (Linux) pour créer un installeur.
+- **Options rapides** : cochez `--win-console` si votre application ne démarre pas après empaquetage afin d'afficher une console d'erreurs au lancement.
+- **Input directory** (`--input`) : dossier contenant votre `.jar` principal et toutes ses bibliothèques (`.jar` externes, ressources...). Tout le contenu de ce dossier sera embarqué.
+- **Output directory** (`--dest`) : dossier où sera créé le package final.
+- **App name** (`--name`) : nom de votre application et de l'exécutable généré.
+- **Main JAR** (`--main-jar`) : nom du fichier `.jar` principal présent dans l'Input directory (détecté automatiquement dans la liste déroulante).
+- **Main class** (`--main-class`) : utile uniquement si le `MANIFEST.MF` de votre JAR ne précise pas déjà la classe de démarrage.
+- **Module path** (`--module-path`) : pour une application JavaFX non modulaire, indiquez ici le dossier `jmods` du SDK JavaFX. puis listez les modules nécessaires séparés par des virgules sans espace (ex : `javafx.controls,javafx.fxml`).
+- **Add modules** (`--add-modules`) : listez les modules nécessaires séparés par des virgules sans espace (ex : `javafx.controls,javafx.fxml`). Le bouton **AutoDetect** peut analyser votre JAR pour proposer automatiquement les modules requis.
+- **Icon** (`--icon`) : fichier d'icône (format `.ico` sous Windows).
+- **Java options** (`--java-options`) : options passées à la JVM au démarrage (ex : `-Xmx512m`).
+
+> **Astuce Windows :** pour générer un installeur `.exe` ou `.msi`, `jpackage` exige que **WiX Toolset** soit installé sur votre machine. Le mode `app-image`, lui, ne nécessite aucun outil supplémentaire.
+
+## 2. Onglet jlink (Créer un runtime JRE allégé)
+
+`jlink` fabrique un environnement Java minimaliste contenant uniquement les modules nécessaires à votre application, avec un script de lancement dans `bin/`.
+
+> **Condition importante :** `jlink` ne fonctionne qu'avec des **JAR modulaires** (contenant un `module-info.class`). Si votre JAR n'est pas modulaire, utilisez d'abord l'onglet **Jar to Modular Jar**.
+
+### Les champs principaux
+- **Compression** : `zip-9` (compression maximale pour JDK 21+) ou `2` (pour JDK 17 et antérieurs). L'outil sélectionne automatiquement la syntaxe compatible avec votre JDK.
+- **JavaFX jmods path** & **Other modular JARs** : dossiers contenant les `.jmods` externes (ex : JavaFX) et les `.jar` modulaires de votre application. Ils sont ajoutés automatiquement au `--module-path` avec les `jmods` du JDK.
+- **Output directory** (`--output`) : dossier de sortie du runtime (par défaut `runtime`). `jlink` refusant d'écrire dans un dossier existant, cochez **Overwrite** pour remplacer un ancien runtime déjà généré.
+- **Launcher name**, **Main module** et **Main class** : renseignez ces trois champs pour créer un lanceur dans `<output>/bin/` (la classe principale doit inclure son package complet, ex : `com.monapp.Main`).
+- **Extra modules** : modules système additionnels à inclure sans perturber le lanceur (ex : `jdk.crypto.ec,java.sql`).
+
+## 3. Onglet Jar to Modular Jar (Ajouter un module-info)
+
+Cet onglet permet de convertir un `.jar` classique en JAR modulaire en utilisant `jdeps`, `javac` et `jar`.
+
+- **Target JAR** : sélectionnez votre `.jar`. Utilisez **Backup (_copy.jar)** pour conserver une copie de secours avant modification.
+- **Deps / Module path** : si votre JAR dépend de bibliothèques externes (comme JavaFX), indiquez leur dossier ici afin que `jdeps` et `javac` puissent les résoudre.
+- **--multi-release** : à renseigner (ex : `21` ou `base`) si votre `.jar` est un Multi-Release JAR.
+
+### Deux façons de procéder
+- **Mode pas-à-pas** : cliquez sur `1. Generate module-info` pour analyser le JAR, relisez ou corrigez le code Java dans l'éditeur ci-dessous, puis cliquez sur `2. Save edits`, `3. Compile` et `4. Update JAR`.
+- **Mode Auto All-in-One** : effectue automatiquement une sauvegarde `_copy.jar` puis enchaîne toutes les étapes d'un seul clic.
+
+> **Attention :** il n'est pas possible de modulariser un JAR contenant des classes sans package (default package), ni un JAR signé numériquement (la modification invaliderait sa signature).
+
+## 4. Zone de commande et Console
+
+- **Command Preview** : la ligne de commande se met à jour en direct lorsque vous remplissez les formulaires. Vous pouvez aussi la modifier à la main avant d'exécuter (le bouton **Reset** permet de la régénérer depuis le formulaire).
+- **Copy** : copie la commande sur une seule ligne dans le presse-papiers pour la réutiliser dans un terminal ou un script.
+- **Execute Command** : lance l'exécution en arrière-plan sans bloquer l'interface. La sortie complète s'affiche en temps réel dans la **Console Output** à droite.
+- **jpackage --help** et **jlink --help** : affichent la documentation officielle du JDK sélectionné directement dans la console.

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<ScrollPane fitToWidth="true" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="package_manager.ui.tabs.JLinkController">
+    <content>
+        <GridPane hgap="10.0" vgap="8.0">
+            <padding>
+                <Insets top="12.0" right="15.0" bottom="12.0" left="15.0"/>
+            </padding>
+            <columnConstraints>
+                <ColumnConstraints minWidth="140.0" prefWidth="160.0"/>
+                <ColumnConstraints hgrow="ALWAYS" minWidth="300.0"/>
+                <ColumnConstraints minWidth="120.0" prefWidth="135.0"/>
+            </columnConstraints>
+
+            <Label text="Options jlink" GridPane.rowIndex="0"/>
+            <HBox spacing="15.0" alignment="CENTER_LEFT" GridPane.columnIndex="1" GridPane.rowIndex="0" GridPane.columnSpan="2">
+                <Label text="Compression :"/>
+                <ComboBox fx:id="jlinkCompressCombo" prefWidth="105.0"/>
+                <CheckBox fx:id="jlinkStripDebugCheck" text="--strip-debug" selected="true"/>
+                <CheckBox fx:id="jlinkNoHeaderCheck" text="--no-header-files" selected="true"/>
+                <CheckBox fx:id="jlinkNoManCheck" text="--no-man-pages" selected="true"/>
+            </HBox>
+
+            <Label text="JavaFX jmods path" GridPane.rowIndex="1"/>
+            <TextField fx:id="jModsPath" promptText="Dossier des jmods JavaFX (ou autre)"
+                       GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+            <Button text="Browse..." onAction="#setJmodsPath" maxWidth="Infinity"
+                    styleClass="btn-secondary" GridPane.columnIndex="2" GridPane.rowIndex="1"/>
+
+            <Label text="Other modular JARs" GridPane.rowIndex="2"/>
+            <TextField fx:id="addModulesDir" promptText="Dossier contenant le JAR de votre app et ses dépendances modulaires"
+                       GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+            <Button text="Browse..." onAction="#addModulesDir" maxWidth="Infinity"
+                    styleClass="btn-secondary" GridPane.columnIndex="2" GridPane.rowIndex="2"/>
+
+            <Label text="Output directory *" GridPane.rowIndex="3"/>
+            <HBox spacing="10.0" alignment="CENTER_LEFT" GridPane.columnIndex="1" GridPane.rowIndex="3">
+                <TextField fx:id="jlinkOutputDir" HBox.hgrow="ALWAYS" text="runtime"
+                           promptText="Dossier de sortie du runtime"/>
+                <CheckBox fx:id="jlinkOverwriteCheck" text="Overwrite">
+                    <tooltip><Tooltip text="Supprime l'ancien dossier runtime avant génération (vérifie la présence du fichier 'release')"/></tooltip>
+                </CheckBox>
+            </HBox>
+            <Button text="Browse..." onAction="#browseJlinkOutput" maxWidth="Infinity"
+                    styleClass="btn-secondary" GridPane.columnIndex="2" GridPane.rowIndex="3"/>
+
+            <Label text="Launcher name" GridPane.rowIndex="4"/>
+            <TextField fx:id="nameApp1" promptText="Nom du lanceur généré dans bin/"
+                       GridPane.columnIndex="1" GridPane.rowIndex="4" GridPane.columnSpan="2"/>
+
+            <Label text="Main module *" GridPane.rowIndex="5"/>
+            <TextField fx:id="moduleName" promptText="Nom du module principal (ex: com.monapp)"
+                       GridPane.columnIndex="1" GridPane.rowIndex="5" GridPane.columnSpan="2"/>
+
+            <Label text="Extra modules (opt.)" GridPane.rowIndex="6"/>
+            <TextField fx:id="jlinkExtraModules" promptText="Modules additionnels séparés par virgule (ex: jdk.crypto.ec,java.sql)"
+                       GridPane.columnIndex="1" GridPane.rowIndex="6" GridPane.columnSpan="2"/>
+
+            <Label text="Main class" GridPane.rowIndex="7"/>
+            <TextField fx:id="mainClass" promptText="Classe principale complète (ex: com.monapp.Main)"
+                       GridPane.columnIndex="1" GridPane.rowIndex="7" GridPane.columnSpan="2"/>
+
+            <Label text="* Champs obligatoires pour générer un runtime valide"
+                   styleClass="required-note"
+                   GridPane.columnIndex="0" GridPane.rowIndex="8" GridPane.columnSpan="3"/>
+        </GridPane>
+    </content>
+</ScrollPane>

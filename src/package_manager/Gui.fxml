@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="package_manager.ui.MainController">
+
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="jdk-bar">
+            <padding>
+                <Insets top="10.0" right="15.0" bottom="10.0" left="15.0"/>
+            </padding>
+            <Label text="JDK Home :" styleClass="section-title"/>
+            <TextField fx:id="jdkHomeField" HBox.hgrow="ALWAYS"
+                       promptText="Chemin vers votre JDK (ex: C:\Program Files\Java\jdk-21)"/>
+            <Button text="Browse JDK..." onAction="#browseJdkHome" styleClass="btn-secondary"/>
+            <Label fx:id="jdkStatusLabel" text=""/>
+
+            <Separator orientation="VERTICAL"/>
+
+            <Button text="Load Profile..." onAction="#loadProfile" styleClass="btn-secondary">
+                <tooltip><Tooltip text="Charger une configuration sauvegardée (.properties)"/></tooltip>
+            </Button>
+            <Button text="Save Profile..." onAction="#saveProfile" styleClass="btn-secondary">
+                <tooltip><Tooltip text="Sauvegarder la configuration actuelle (.properties)"/></tooltip>
+            </Button>
+        </HBox>
+    </top>
+
+    <center>
+        <SplitPane orientation="VERTICAL" dividerPositions="0.54">
+            <items>
+
+                <TabPane fx:id="mainTabPane" tabClosingPolicy="UNAVAILABLE">
+                    <tabs>
+                        <Tab text="jpackage (Installer / App)">
+                            <content><fx:include fx:id="jpackageTab" source="tabs/JPackageTab.fxml"/></content>
+                        </Tab>
+                        <Tab text="jlink (Custom Runtime)">
+                            <content><fx:include fx:id="jlinkTab" source="tabs/JLinkTab.fxml"/></content>
+                        </Tab>
+                        <Tab text="Jar to Modular Jar">
+                            <content><fx:include fx:id="modularTab" source="tabs/ModularJarTab.fxml"/></content>
+                        </Tab>
+                        <Tab text="Help / Guide">
+                            <content><fx:include fx:id="helpTab" source="tabs/HelpTab.fxml"/></content>
+                        </Tab>
+                    </tabs>
+                </TabPane>
+
+                <SplitPane dividerPositions="0.52">
+                    <items>
+                        <VBox spacing="8.0">
+                            <padding>
+                                <Insets top="8.0" right="8.0" bottom="8.0" left="10.0"/>
+                            </padding>
+                            <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                <Label text="Command Preview (editable)" styleClass="section-title"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Button text="Reset" onAction="#rebuildCommand" styleClass="btn-secondary">
+                                    <tooltip><Tooltip text="Régénérer la commande depuis les champs du formulaire"/></tooltip>
+                                </Button>
+                                <Button text="Copy" onAction="#copyCommand" styleClass="btn-secondary"/>
+                                <Button text="jpackage --help" onAction="#jpackageHelp" styleClass="btn-secondary"/>
+                                <Button text="jlink --help" onAction="#jlinkHelp" styleClass="btn-secondary"/>
+                            </HBox>
+
+                            <TextArea fx:id="textArea" wrapText="true" VBox.vgrow="ALWAYS" styleClass="command-area"/>
+
+                            <HBox alignment="CENTER_LEFT" spacing="12.0">
+                                <Button fx:id="executeBtn" text="▶ Execute Command" onAction="#execute"
+                                        prefHeight="34.0" prefWidth="170.0" styleClass="btn-primary"/>
+                                <ProgressIndicator fx:id="progressIndicator" prefWidth="24.0" prefHeight="24.0" visible="false"/>
+                                <Label fx:id="statusLabel" text=""/>
+                            </HBox>
+                        </VBox>
+
+                        <VBox spacing="8.0">
+                            <padding>
+                                <Insets top="8.0" right="10.0" bottom="8.0" left="8.0"/>
+                            </padding>
+                            <HBox alignment="CENTER_LEFT" spacing="10.0">
+                                <Label text="Console Output" styleClass="section-title"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Button text="Clear Console" onAction="#clearConsole" styleClass="btn-secondary"/>
+                            </HBox>
+                            <TextArea fx:id="console" editable="false" wrapText="true" VBox.vgrow="ALWAYS"
+                                      styleClass="console-area"/>
+                        </VBox>
+                    </items>
+                </SplitPane>
+
+            </items>
+        </SplitPane>
+    </center>
+</BorderPane>

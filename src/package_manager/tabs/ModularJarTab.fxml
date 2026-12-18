@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox spacing="10.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="package_manager.ui.tabs.ModularJarController">
+    <padding>
+        <Insets top="12.0" right="15.0" bottom="12.0" left="15.0"/>
+    </padding>
+
+    <HBox spacing="10.0" alignment="CENTER_LEFT">
+        <Label text="Target JAR * :" minWidth="125.0" styleClass="section-title"/>
+        <TextField fx:id="jarPathField" HBox.hgrow="ALWAYS" editable="false"
+                   promptText="Sélectionnez le fichier .jar à modulariser"/>
+        <Button text="Choose JAR..." onAction="#chooseJar" styleClass="btn-secondary"/>
+        <Button text="Backup (_copy.jar)" onAction="#copyTheJar" styleClass="btn-secondary"/>
+    </HBox>
+
+    <HBox spacing="10.0" alignment="CENTER_LEFT">
+        <Label text="Deps / Module path :" minWidth="125.0"/>
+        <TextField fx:id="jarModulePathField" HBox.hgrow="ALWAYS"
+                   promptText="Optionnel : dossier des dépendances / JavaFX jmods (transmis à jdeps et javac)"/>
+        <Button text="Browse..." onAction="#browseJarModulePath" styleClass="btn-secondary"/>
+        <Label text="--multi-release :"/>
+        <ComboBox fx:id="multiReleaseCombo" editable="true" prefWidth="95.0">
+            <tooltip><Tooltip text="Pour les Multi-Release JARs (ex: base, 17, 21)"/></tooltip>
+        </ComboBox>
+    </HBox>
+
+    <HBox spacing="8.0" alignment="CENTER_LEFT">
+        <Button fx:id="generateBtn" text="1. Generate module-info" onAction="#createInfo" styleClass="btn-secondary"/>
+        <Button fx:id="saveBtn" text="2. Save edits" onAction="#saveModuleInfo" styleClass="btn-secondary"/>
+        <Button fx:id="compileBtn" text="3. Compile" onAction="#compileCommand" styleClass="btn-secondary"/>
+        <Button fx:id="updateJarBtn" text="4. Update JAR" onAction="#recreateJar" styleClass="btn-secondary"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="autoBtn" text="⚡ Auto All-in-One" onAction="#addModuleInfo" styleClass="btn-primary"/>
+    </HBox>
+
+    <Separator/>
+
+    <Label text="Éditeur module-info.java (modifiable entre l'étape 1 et l'étape 2) :" styleClass="section-title"/>
+    <TextArea fx:id="moduleInfoArea" VBox.vgrow="ALWAYS" styleClass="command-area"
+              promptText="Le contenu de module-info.java généré par jdeps apparaîtra ici..."/>
+</VBox>

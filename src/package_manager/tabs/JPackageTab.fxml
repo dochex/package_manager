@@ -9,109 +9,93 @@
 	fx:controller="package_manager.ui.tabs.JPackageController">
 	<content>
 		<GridPane hgap="10.0" vgap="8.0">
-			<padding>
-				<Insets top="12.0" right="15.0" bottom="12.0" left="15.0" />
-			</padding>
-			<columnConstraints>
-				<ColumnConstraints minWidth="135.0"
-					prefWidth="150.0" />
-				<ColumnConstraints hgrow="ALWAYS" minWidth="300.0" />
-				<ColumnConstraints minWidth="120.0"
-					prefWidth="135.0" />
-			</columnConstraints>
+    <padding>
+        <Insets top="12.0" right="15.0" bottom="12.0" left="15.0"/>
+    </padding>
+    <columnConstraints>
+        <ColumnConstraints minWidth="135.0" prefWidth="150.0"/>
+        <ColumnConstraints hgrow="ALWAYS" minWidth="300.0"/>
+        <ColumnConstraints minWidth="120.0" prefWidth="135.0"/>
+    </columnConstraints>
 
-			<Label text="Package type *" GridPane.rowIndex="0" />
-			<HBox spacing="15.0" alignment="CENTER_LEFT"
-				GridPane.columnIndex="1" GridPane.rowIndex="0"
-				GridPane.columnSpan="2">
-				<ComboBox fx:id="packageTypeCombo" prefWidth="150.0" />
-				<CheckBox fx:id="verboseCheck" text="--verbose"
-					selected="true" />
-				<CheckBox fx:id="winConsoleCheck" text="--win-console">
-					<tooltip>
-						<Tooltip
-							text="Affiche une console Windows pour voir les logs/erreurs de l'app" />
-					</tooltip>
-				</CheckBox>
-				<CheckBox fx:id="winShortcutCheck" text="--win-shortcut" />
-				<CheckBox fx:id="winMenuCheck" text="--win-menu" />
-				<CheckBox fx:id="winDirChooserCheck"
-					text="--win-dir-chooser" />
-			</HBox>
+    <Label text="Mode *" GridPane.rowIndex="0"/>
+    <HBox spacing="20.0" alignment="CENTER_LEFT" GridPane.columnIndex="1" GridPane.rowIndex="0" GridPane.columnSpan="2">
+        <fx:define>
+            <ToggleGroup fx:id="modeToggleGroup"/>
+        </fx:define>
+        <RadioButton fx:id="nonModularRadio" text="Non-modular JAR (--main-jar)" selected="true" toggleGroup="$modeToggleGroup"/>
+        <RadioButton fx:id="modularRadio" text="Modular App (--module)" toggleGroup="$modeToggleGroup"/>
+    </HBox>
 
-			<Label text="Input directory *" GridPane.rowIndex="1" />
-			<TextField fx:id="inputDir"
-				promptText="Dossier contenant votre JAR et ses dépendances"
-				GridPane.columnIndex="1" GridPane.rowIndex="1" />
-			<Button text="Browse..." onAction="#searchInput"
-				maxWidth="Infinity" styleClass="btn-secondary"
-				GridPane.columnIndex="2" GridPane.rowIndex="1" />
+    <Label text="Package type *" GridPane.rowIndex="1"/>
+    <HBox spacing="15.0" alignment="CENTER_LEFT" GridPane.columnIndex="1" GridPane.rowIndex="1" GridPane.columnSpan="2">
+        <ComboBox fx:id="packageTypeCombo" prefWidth="150.0"/>
+        <CheckBox fx:id="verboseCheck" text="--verbose" selected="true"/>
+        <CheckBox fx:id="winConsoleCheck" text="--win-console">
+            <tooltip><Tooltip text="Affiche une console Windows pour voir les logs/erreurs de l'app"/></tooltip>
+        </CheckBox>
+        <CheckBox fx:id="winShortcutCheck" text="--win-shortcut"/>
+        <CheckBox fx:id="winMenuCheck" text="--win-menu"/>
+        <CheckBox fx:id="winDirChooserCheck" text="--win-dir-chooser"/>
+    </HBox>
 
-			<Label text="Output directory *" GridPane.rowIndex="2" />
-			<TextField fx:id="outputDir"
-				promptText="Dossier de destination du package"
-				GridPane.columnIndex="1" GridPane.rowIndex="2" />
-			<Button text="Browse..." onAction="#searchOutput"
-				maxWidth="Infinity" styleClass="btn-secondary"
-				GridPane.columnIndex="2" GridPane.rowIndex="2" />
+    <Label fx:id="inputDirLabel" text="Input directory *" GridPane.rowIndex="2"/>
+    <TextField fx:id="inputDir" promptText="Dossier contenant votre JAR et ses dépendances"
+               GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+    <Button fx:id="inputBrowseBtn" text="Browse..." onAction="#searchInput" maxWidth="Infinity"
+            styleClass="btn-secondary" GridPane.columnIndex="2" GridPane.rowIndex="2"/>
 
-			<Label text="App name *" GridPane.rowIndex="3" />
-			<TextField fx:id="nameApp"
-				promptText="Nom de l'application (sans extension)"
-				GridPane.columnIndex="1" GridPane.rowIndex="3"
-				GridPane.columnSpan="2" />
+    <Label text="Output directory *" GridPane.rowIndex="3"/>
+    <TextField fx:id="outputDir" promptText="Dossier de destination du package"
+               GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+    <Button text="Browse..." onAction="#searchOutput" maxWidth="Infinity"
+            styleClass="btn-secondary" GridPane.columnIndex="2" GridPane.rowIndex="3"/>
 
-			<Label text="Main JAR *" GridPane.rowIndex="4" />
-			<ComboBox fx:id="mainJarCombo" editable="true"
-				maxWidth="Infinity"
-				promptText="Sélectionnez ou saisissez le JAR principal (ex: app.jar)"
-				GridPane.columnIndex="1" GridPane.rowIndex="4"
-				GridPane.columnSpan="2" />
+    <Label text="App name *" GridPane.rowIndex="4"/>
+    <TextField fx:id="nameApp" promptText="Nom de l'application (sans extension)"
+               GridPane.columnIndex="1" GridPane.rowIndex="4" GridPane.columnSpan="2"/>
 
-			<Label text="Main class (opt.)" GridPane.rowIndex="5" />
-			<TextField fx:id="mainClassJpackage"
-				promptText="Optionnel si défini dans MANIFEST.MF (ex: com.app.Main)"
-				GridPane.columnIndex="1" GridPane.rowIndex="5"
-				GridPane.columnSpan="2" />
+    <Label fx:id="mainJarLabel" text="Main JAR *" GridPane.rowIndex="5"/>
+    <ComboBox fx:id="mainJarCombo" editable="true" maxWidth="Infinity"
+              promptText="Sélectionnez ou saisissez le JAR principal (ex: app.jar)"
+              GridPane.columnIndex="1" GridPane.rowIndex="5" GridPane.columnSpan="2"/>
 
-			<Label text="Module path" GridPane.rowIndex="6" />
-			<TextField fx:id="modulePath"
-				promptText="Dossier des jmods externes (ex: JavaFX jmods)"
-				GridPane.columnIndex="1" GridPane.rowIndex="6" />
-			<Button text="Browse..." onAction="#searchModulePath"
-				maxWidth="Infinity" styleClass="btn-secondary"
-				GridPane.columnIndex="2" GridPane.rowIndex="6" />
+    <Label text="Main class (opt.)" GridPane.rowIndex="6"/>
+    <TextField fx:id="mainClassJpackage" promptText="Optionnel si défini dans MANIFEST.MF (ex: com.app.Main)"
+               GridPane.columnIndex="1" GridPane.rowIndex="6" GridPane.columnSpan="2"/>
 
-			<Label text="Add modules" GridPane.rowIndex="7" />
-			<TextField fx:id="addModules"
-				promptText="Modules séparés par une virgule sans espace (ex: javafx.controls,javafx.fxml)"
-				GridPane.columnIndex="1" GridPane.rowIndex="7" />
-			<Button fx:id="detectBtn" text="Auto-detect" onAction="#detectModules"
-				maxWidth="Infinity" styleClass="btn-secondary"
-				GridPane.columnIndex="2" GridPane.rowIndex="7">
-				<tooltip>
-					<Tooltip
-						text="Détecte automatiquement les modules requis via jdeps" />
-				</tooltip>
-			</Button>
+    <Label fx:id="mainModuleLabel" text="Main module (--module)" GridPane.rowIndex="7"/>
+    <TextField fx:id="mainModuleField" disable="true"
+               promptText="Mode modulaire uniquement (ex: package_manager/package_manager.Main)"
+               GridPane.columnIndex="1" GridPane.rowIndex="7" GridPane.columnSpan="2"/>
 
-			<Label text="Icon (.ico)" GridPane.rowIndex="8" />
-			<TextField fx:id="setIco"
-				promptText="Chemin vers l'icône (.ico)" GridPane.columnIndex="1"
-				GridPane.rowIndex="8" />
-			<Button text="Browse .ico..." onAction="#addIco"
-				maxWidth="Infinity" styleClass="btn-secondary"
-				GridPane.columnIndex="2" GridPane.rowIndex="8" />
+    <Label fx:id="modulePathLabel" text="Module path" GridPane.rowIndex="8"/>
+    <TextField fx:id="modulePath" promptText="Dossiers jmods/JARs modulaires séparés par ; (Windows) ou : (Linux/Mac)"
+               GridPane.columnIndex="1" GridPane.rowIndex="8">
+        <tooltip><Tooltip text="En mode modulaire, incluez le dossier de votre JAR modulaire + celui des jmods JavaFX séparés par ;"/></tooltip>
+    </TextField>
+    <Button text="Browse..." onAction="#searchModulePath" maxWidth="Infinity"
+            styleClass="btn-secondary" GridPane.columnIndex="2" GridPane.rowIndex="8"/>
 
-			<Label text="Java options" GridPane.rowIndex="9" />
-			<TextField fx:id="javaOptions"
-				promptText="Options JVM (ex: -Xmx512m)" GridPane.columnIndex="1"
-				GridPane.rowIndex="9" GridPane.columnSpan="2" />
+    <Label text="Add modules" GridPane.rowIndex="9"/>
+    <TextField fx:id="addModules" promptText="Modules sans .jmod, séparés par une virgule (ex: javafx.controls,javafx.fxml)"
+               GridPane.columnIndex="1" GridPane.rowIndex="9"/>
+    <Button fx:id="detectBtn" text="Auto-detect" onAction="#detectModules" maxWidth="Infinity"
+            styleClass="btn-secondary" GridPane.columnIndex="2" GridPane.rowIndex="9"/>
 
-			<Label
-				text="* Champs obligatoires pour générer un package valide"
-				styleClass="required-note" GridPane.columnIndex="0"
-				GridPane.rowIndex="10" GridPane.columnSpan="3" />
-		</GridPane>
+    <Label text="Icon (.ico)" GridPane.rowIndex="10"/>
+    <TextField fx:id="setIco" promptText="Chemin vers l'icône (.ico)"
+               GridPane.columnIndex="1" GridPane.rowIndex="10"/>
+    <Button text="Browse .ico..." onAction="#addIco" maxWidth="Infinity"
+            styleClass="btn-secondary" GridPane.columnIndex="2" GridPane.rowIndex="10"/>
+
+    <Label text="Java options" GridPane.rowIndex="11"/>
+    <TextField fx:id="javaOptions" promptText="Options JVM (ex: -Xmx512m)"
+               GridPane.columnIndex="1" GridPane.rowIndex="11" GridPane.columnSpan="2"/>
+
+    <Label text="* En mode Non-modular : Input, Output, App name, Main JAR | En mode Modular : Output, App name, Main module, Module path"
+           styleClass="required-note"
+           GridPane.columnIndex="0" GridPane.rowIndex="12" GridPane.columnSpan="3"/>
+</GridPane>
 	</content>
 </ScrollPane>

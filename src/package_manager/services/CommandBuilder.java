@@ -12,37 +12,47 @@ import package_manager.model.JPackageConfig;
 
 public class CommandBuilder {
 
-    private static final Set<String> VALUE_FLAGS = Set.of(
-            "--type", "--input", "--dest", "--name", "--main-jar", "--main-class",
-            "--module-path", "--add-modules", "--icon", "--java-options",
-            "--launcher", "--output"
-    );
+	private static final Set<String> VALUE_FLAGS = Set.of(
+	        "--type", "--input", "--dest", "--name", "--main-jar", "--main-class",
+	        "--module", "--module-path", "--add-modules", "--icon", "--java-options",
+	        "--launcher", "--output"
+	);
 
-    public List<String> buildJPackage(Path jpackageExe, JPackageConfig cfg) {
-        List<String> args = new ArrayList<>();
-        args.add(jpackageExe != null ? jpackageExe.toString() : "jpackage");
+	public List<String> buildJPackage(Path jpackageExe, JPackageConfig cfg) {
+	    List<String> args = new ArrayList<>();
+	    args.add(jpackageExe != null ? jpackageExe.toString() : "jpackage");
 
-        if (cfg.isVerbose()) args.add("--verbose");
-        addFlag(args, "--type", cfg.getType());
-        addFlag(args, "--input", cfg.getInputDir());
-        addFlag(args, "--dest", cfg.getOutputDir());
-        addFlag(args, "--name", cfg.getAppName());
-        addFlag(args, "--main-jar", cfg.getMainJar());
-        addFlag(args, "--main-class", cfg.getMainClass());
-        addFlag(args, "--module-path", cfg.getModulePath());
-        addFlag(args, "--add-modules", cfg.getAddModules());
-        addFlag(args, "--icon", cfg.getIcon());
-        addFlag(args, "--java-options", cfg.getJavaOptions());
+	    if (cfg.isVerbose()) args.add("--verbose");
+	    addFlag(args, "--type", cfg.getType());
+	    addFlag(args, "--dest", cfg.getOutputDir());
+	    addFlag(args, "--name", cfg.getAppName());
 
-        if (JdkService.IS_WINDOWS) {
-            if (cfg.isWinConsole()) args.add("--win-console");
-            if (cfg.isWinShortcut()) args.add("--win-shortcut");
-            if (cfg.isWinMenu()) args.add("--win-menu");
-            if (cfg.isWinDirChooser()) args.add("--win-dir-chooser");
-        }
-        return args;
-    }
+	    if (cfg.isModularMode()) {
+	        addFlag(args, "--module-path", cfg.getModulePath());
+	        addFlag(args, "--module", cfg.getMainModule());
+	    } else {
+	        addFlag(args, "--input", cfg.getInputDir());
+	        addFlag(args, "--main-jar", cfg.getMainJar());
+	        addFlag(args, "--main-class", cfg.getMainClass());
+	        addFlag(args, "--module-path", cfg.getModulePath());
+	    }
 
+	    String modules = cfg.getAddModules();
+	    if (isNotBlank(modules)) {
+	        String cleaned = modules.replaceAll("(?i)\\.jmod\\b", "").replaceAll("\\s*,\\s*", ",");
+	        addFlag(args, "--add-modules", cleaned);
+	    }
+	    addFlag(args, "--icon", cfg.getIcon());
+	    addFlag(args, "--java-options", cfg.getJavaOptions());
+
+	    if (JdkService.IS_WINDOWS) {
+	        if (cfg.isWinConsole()) args.add("--win-console");
+	        if (cfg.isWinShortcut()) args.add("--win-shortcut");
+	        if (cfg.isWinMenu()) args.add("--win-menu");
+	        if (cfg.isWinDirChooser()) args.add("--win-dir-chooser");
+	    }
+	    return args;
+	}
     public List<String> buildJLink(Path jlinkExe, Path jdkJmods, JLinkConfig cfg) {
         List<String> args = new ArrayList<>();
         args.add(jlinkExe != null ? jlinkExe.toString() : "jlink");

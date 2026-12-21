@@ -96,7 +96,7 @@ public class MainController implements Initializable {
                 this::setBusyState
         );
 
-        jdkHomeField.textProperty().addListener((obs, o, n) -> {
+        jdkHomeField.textProperty().addListener((obs) -> {
             updateJdkStatus();
             rebuildCommand();
         });
@@ -291,11 +291,12 @@ public class MainController implements Initializable {
         int tab = mainTabPane.getSelectionModel().getSelectedIndex();
         if (tab == 0 && !jpackageTabController.validateRequired()) {
         	var jpCfg = jpackageTabController.getConfig();
-        	Path in = Paths.get(jpCfg.getInputDir().trim()).toAbsolutePath().normalize();
-        	Path out = Paths.get(jpCfg.getOutputDir().trim()).toAbsolutePath().normalize();
-        	if (in.equals(out)) {
-        	    console.appendText("⚠ Attention : Input et Output pointent vers le même dossier. "
-        	            + "Utilisez un dossier séparé pour Output afin de ne pas embarquer d'anciens builds.\n");
+        	if (!jpCfg.isModularMode()) {
+        	    Path in = Paths.get(jpCfg.getInputDir().trim()).toAbsolutePath().normalize();
+        	    Path out = Paths.get(jpCfg.getOutputDir().trim()).toAbsolutePath().normalize();
+        	    if (in.equals(out)) {
+        	        console.appendText("⚠ Attention : Input et Output pointent vers le même dossier.\n");
+        	    }
         	}
             statusLabel.setText("⚠ Remplissez tous les champs marqués *");
             console.appendText("⚠ Veuillez renseigner tous les champs obligatoires (*) de l'onglet jpackage.\n");

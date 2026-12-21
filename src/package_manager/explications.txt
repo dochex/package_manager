@@ -3,28 +3,51 @@
 Cet outil permet de générer et d'exécuter facilement les commandes `jpackage`, `jlink` et `jdeps` sans avoir à mémoriser leur syntaxe en ligne de commande.
 > **Champs obligatoires :** dans les formulaires, tous les champs marqués d'un astérisque (`*`) doivent obligatoirement être remplis pour que la commande puisse fonctionner.
 > **IMPORTANT :** Vous devez avoir créé un `JAR` avec votre IDE (avec `MANIFEST.MF` précisant la classe principale) avant d'utiliser cet outil.
-## 0. Configuration du JDK (barre supérieure)
+## 0. Configuration du JDK et Profils (barre supérieure)
 
 - Le champ **JDK Home** est pré-rempli automatiquement à l'ouverture si votre variable `JAVA_HOME` (ou votre JDK d'exécution) est détectée.
 - Vérifiez que le voyant à droite affiche **JDK valide** en vert. Ce JDK fournira les outils `jpackage`, `jlink`, `jdeps`, `javac` et `jar`.
 - La version du JDK est détectée automatiquement (utile notamment pour adapter l'option de compression de `jlink`).
+- **Load Profile / Save Profile** : permet de sauvegarder et recharger toutes vos configurations de projets dans des fichiers `.properties`.
 
 ## 1. Onglet jpackage (Créer une application ou un installeur)
 
 `jpackage` permet de transformer votre application Java en exécutable natif avec son propre runtime Java embarqué. Il fonctionne aussi bien avec des **JAR classiques** qu'avec des **JAR modulaires**.
 
-### Les champs principaux
+### Choisir le mode : Non-modular vs Modular
+
+- **Mode Non-modular JAR (`--main-jar`)** : à utiliser pour un `.jar` classique (sans `module-info.class`, ou un Runnable/Fat JAR). Les champs obligatoires sont **Input directory**, **Output directory**, **App name** et **Main JAR**.
+- **Mode Modular App (`--module`)** : à utiliser lorsque votre `.jar` est déjà modulaire (il contient un `module-info.class` à sa racine, exporté par exemple via Eclipse *JAR file* et non *Runnable JAR*). Les champs obligatoires sont **Output directory**, **App name**, **Main module** et **Module path**.
+
+> **Pourquoi préférer le mode Modular quand c'est possible ?** En mode `--module`, vous n'avez plus besoin de **Input directory**, **Main JAR** ni **Add modules** : `jpackage` lit votre `module-info.class` pour tout embarquer automatiquement (y compris les modules incubateurs comme `jfx.incubator.richtext`).
+
+### Comment rédiger la ligne Main module (`--module`)
+
+- La syntaxe exacte est : `nom_du_module/package.NomClasseMain` (séparés par un `/`, sans espace et sans extension `.jar` ou `.class`).
+- **Avant le `/`** : le nom exact déclaré dans votre `module-info.java` (ex : `module package_manager` → `package_manager`).
+- **Après le `/`** : le nom complet de la classe contenant `public static void main(String[] args)` avec son package (ex : `package_manager.Main`).
+- **Exemple complet :** `package_manager/package_manager.Main`.
+
+### Règles importantes en mode modulaire (`--module`)
+
+- **Module path** (`--module-path`) : doit contenir **le dossier de votre JAR modulaire** ET **le dossier des jmods externes** (comme JavaFX), séparés par `;` sous Windows ou `:` sous Linux/macOS (ex : `C:\monProjet\jar;C:\Program Files\Java\javafx-jmods-25`).
+- Le dossier contenant votre JAR modulaire ne doit contenir aucun ancien `.jar` non modulaire ni copie de sauvegarde, sinon `jlink` refusera de construire le runtime.
+- **JavaFX FXML** : en mode `--module`, la JVM applique strictement les règles d'encapsulation. Pensez à ouvrir chaque package contenant vos contrôleurs `@FXML` dans votre `module-info.java` (ex : `opens mon.app.ui to javafx.fxml;`).
+
+### Les autres champs principaux
+
 - **Package type** : choisissez `app-image` pour obtenir un dossier autonome directement exécutable (sans installation), ou `exe` / `msi` (Windows), `dmg` / `pkg` (macOS), `deb` / `rpm` (Linux) pour créer un installeur.
-- **Options rapides** : cochez `--win-console` si votre application ne démarre pas après empaquetage afin d'afficher une console d'erreurs au lancement.
-- **Input directory** (`--input`) : dossier contenant votre `.jar` principal et toutes ses bibliothèques (`.jar` externes, ressources...). Tout le contenu de ce dossier sera embarqué.
+- **Options rapides** : cochez `--win-console` pour afficher une console sous Windows (très utile pour voir une erreur si l'application refuse de démarrer au lancement).
+- **Input directory** (`--input`) : (mode non-modular) dossier contenant votre `.jar` principal et ses dépendances. Tout le contenu de ce dossier est copié dans l'image finale : ne choisissez jamais le même dossier pour **Input** et **Output**.
 - **Output directory** (`--dest`) : dossier où sera créé le package final.
 - **App name** (`--name`) : nom de votre application et de l'exécutable généré.
-- **Main JAR** (`--main-jar`) : nom du fichier `.jar` principal présent dans l'Input directory (détecté automatiquement dans la liste déroulante).
-- **Main class** (`--main-class`) : utile uniquement si le `MANIFEST.MF` de votre JAR ne précise pas déjà la classe de démarrage.
-- **Module path** (`--module-path`) : pour une application JavaFX non modulaire, indiquez ici le dossier `jmods` du SDK JavaFX. puis listez les modules nécessaires séparés par des virgules sans espace (ex : `javafx.controls,javafx.fxml`).
-- **Add modules** (`--add-modules`) : listez les modules nécessaires séparés par des virgules sans espace (ex : `javafx.controls,javafx.fxml`). Le bouton **AutoDetect** peut analyser votre JAR pour proposer automatiquement les modules requis.
-- **Icon** (`--icon`) : fichier d'icône (format `.ico` sous Windows).
+- **Main JAR** (`--main-jar`) : (mode non-modular) nom du fichier `.jar` principal présent dans l'Input directory (détecté automatiquement dans la liste déroulante).
+- **Main class** (`--main-class`) : (mode non-modular) utile uniquement si le `MANIFEST.MF` de votre JAR ne précise pas la classe de démarrage.
+- **Add modules** (`--add-modules`) : liste de modules sans `.jmod` séparés par une virgule sans espace (ex : `javafx.controls,javafx.fxml`). Le bouton **Auto-detect** analyse votre JAR avec `jdeps` et remplit ce champ automatiquement (pensez à renseigner d'abord **Module path** si vous utilisez JavaFX).
+- **Icon** (`--icon`) : fichier d'icône (`.ico` sous Windows).
 - **Java options** (`--java-options`) : options passées à la JVM au démarrage (ex : `-Xmx512m`).
+
+> **Modules incubateurs en mode non-modulaire :** si votre application non-modulaire utilise un module incubateur (ex : `jfx.incubator.richtext` pour `RichTextArea`), ajoutez `--add-modules=jfx.incubator.richtext` dans **Java options** (`--java-options`), sinon la JVM ne le chargera pas par défaut au lancement.
 
 > **Astuce Windows :** pour générer un installeur `.exe` ou `.msi`, `jpackage` exige que **WiX Toolset** soit installé sur votre machine. Le mode `app-image`, lui, ne nécessite aucun outil supplémentaire.
 
@@ -61,3 +84,5 @@ Cet onglet permet de convertir un `.jar` classique en JAR modulaire en utilisant
 - **Copy** : copie la commande sur une seule ligne dans le presse-papiers pour la réutiliser dans un terminal ou un script.
 - **Execute Command** : lance l'exécution en arrière-plan sans bloquer l'interface. La sortie complète s'affiche en temps réel dans la **Console Output** à droite.
 - **jpackage --help** et **jlink --help** : affichent la documentation officielle du JDK sélectionné directement dans la console.
+
+

@@ -16,7 +16,13 @@ public class JPackageConfig {
     private String addModules = "";
     private String icon = "";
     private String javaOptions = "";
+    private boolean modularMode;
+    private String mainModule = "";
 
+    public boolean isModularMode() { return modularMode; }
+    public void setModularMode(boolean modularMode) { this.modularMode = modularMode; }
+    public String getMainModule() { return mainModule; }
+    public void setMainModule(String mainModule) { this.mainModule = mainModule; }
     public String getType() { return type; }
     public void setType(String type) { this.type = type; }
     public boolean isVerbose() { return verbose; }

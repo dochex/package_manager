@@ -36,17 +36,17 @@ public class JLinkController implements Initializable {
         jlinkCompressCombo.getItems().addAll("zip-9", "zip-6", "zip-0", "2", "1", "0");
         jlinkCompressCombo.setValue("zip-9");
 
-        jlinkCompressCombo.valueProperty().addListener((o, a, b) -> notifyChange());
-        jlinkStripDebugCheck.selectedProperty().addListener((o, a, b) -> notifyChange());
-        jlinkNoHeaderCheck.selectedProperty().addListener((o, a, b) -> notifyChange());
-        jlinkNoManCheck.selectedProperty().addListener((o, a, b) -> notifyChange());
-        jModsPath.textProperty().addListener((o, a, b) -> notifyChange());
-        addModulesDir.textProperty().addListener((o, a, b) -> notifyChange());
-        jlinkOutputDir.textProperty().addListener((o, a, b) -> notifyChange());
-        nameApp1.textProperty().addListener((o, a, b) -> notifyChange());
-        moduleName.textProperty().addListener((o, a, b) -> notifyChange());
-        jlinkExtraModules.textProperty().addListener((o, a, b) -> notifyChange());
-        mainClass.textProperty().addListener((o, a, b) -> notifyChange());
+        jlinkCompressCombo.valueProperty().addListener((o) -> notifyChange());
+        jlinkStripDebugCheck.selectedProperty().addListener((o) -> notifyChange());
+        jlinkNoHeaderCheck.selectedProperty().addListener((o) -> notifyChange());
+        jlinkNoManCheck.selectedProperty().addListener((o) -> notifyChange());
+        jModsPath.textProperty().addListener((o) -> notifyChange());
+        addModulesDir.textProperty().addListener((o) -> notifyChange());
+        jlinkOutputDir.textProperty().addListener((o) -> notifyChange());
+        nameApp1.textProperty().addListener((o) -> notifyChange());
+        moduleName.textProperty().addListener((o) -> notifyChange());
+        jlinkExtraModules.textProperty().addListener((o) -> notifyChange());
+        mainClass.textProperty().addListener((o) -> notifyChange());
     }
 
     public void init(UiChooserHelper chooserHelper, Runnable onChange) {

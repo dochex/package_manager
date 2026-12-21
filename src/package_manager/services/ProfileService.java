@@ -36,6 +36,8 @@ public class ProfileService {
         props.setProperty("jpackage.addModules", safe(jp.getAddModules()));
         props.setProperty("jpackage.icon", safe(jp.getIcon()));
         props.setProperty("jpackage.javaOptions", safe(jp.getJavaOptions()));
+        props.setProperty("jpackage.modularMode", String.valueOf(jp.isModularMode()));
+        props.setProperty("jpackage.mainModule", safe(jp.getMainModule()));
 
         JLinkConfig jl = profile.getJlinkConfig();
         props.setProperty("jlink.compress", safe(jl.getCompress()));
@@ -91,6 +93,8 @@ public class ProfileService {
         jp.setAddModules(props.getProperty("jpackage.addModules", ""));
         jp.setIcon(props.getProperty("jpackage.icon", ""));
         jp.setJavaOptions(props.getProperty("jpackage.javaOptions", ""));
+        jp.setModularMode(Boolean.parseBoolean(props.getProperty("jpackage.modularMode", "false")));
+        jp.setMainModule(props.getProperty("jpackage.mainModule", ""));
 
         JLinkConfig jl = profile.getJlinkConfig();
         jl.setCompress(props.getProperty("jlink.compress", "zip-9"));
